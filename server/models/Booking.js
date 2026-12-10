@@ -7,6 +7,12 @@ const bookingSchema = new mongoose.Schema(
       unique: true,
       required: true,
     },
+    
+    idempotencyKey: {
+  type: String,
+  unique: true,
+  required: true,
+},
     customer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

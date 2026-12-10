@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Transaction = require("../models/Transaction");
 
 const register = async (req, res) => {
   try {
@@ -34,6 +35,7 @@ const register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        walletBalance: user.walletBalance,
       },
     });
   } catch (error) {
@@ -74,6 +76,7 @@ const login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        walletBalance: user.walletBalance,
       },
     });
   } catch (error) {
@@ -81,4 +84,44 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+const addMoney = async (req, res) => {
+  try {
+    const amount = Number(req.body.amount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({
+        message: "Enter a valid amount",
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    user.walletBalance += amount;
+
+    await user.save();
+
+    await Transaction.create({
+      user: user._id,
+      type: "Credit",
+      amount,
+      description: "Wallet top-up",
+    });
+
+    res.json({
+      message: "Money added successfully",
+      walletBalance: user.walletBalance,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { register, login, addMoney };

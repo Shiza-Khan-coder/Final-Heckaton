@@ -7,11 +7,15 @@ const getBookings = async (req, res) => {
     let filter = {};
 
     if (role === "customer") {
-      filter = { customer: req.user.id };
+      filter = {
+        customer: req.user.id,
+      };
     }
 
     if (role === "provider") {
-      filter = { provider: req.user.id };
+      filter = {
+        provider: req.user.id,
+      };
     }
 
     const bookings = await Booking.find(filter)
@@ -19,7 +23,9 @@ const getBookings = async (req, res) => {
       .populate("provider", "name email")
       .sort({ createdAt: -1 });
 
-    res.json({ bookings });
+    res.json({
+      bookings,
+    });
   } catch (error) {
     res.status(500).json({
       message: error.message,

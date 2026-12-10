@@ -1,10 +1,6 @@
 const express = require("express");
 
-const {
-  createBooking,
-  updateBookingStatus,
-} = require("../controllers/bookingController");
-
+const bookingController = require("../controllers/bookingController");
 const { getBookings } = require("../controllers/getBookings");
 
 const {
@@ -18,7 +14,7 @@ router.post(
   "/",
   protect,
   authorize("Customer"),
-  createBooking
+  bookingController.createBooking
 );
 
 router.get(
@@ -30,8 +26,8 @@ router.get(
 router.patch(
   "/:id/status",
   protect,
-  authorize("Customer", "Provider", "Admin"),
-  updateBookingStatus
+  authorize("Provider", "Admin"),
+  bookingController.updateBookingStatus
 );
 
 module.exports = router;

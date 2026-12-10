@@ -1,3 +1,5 @@
+// 
+
 const express = require("express");
 const multer = require("multer");
 
@@ -12,7 +14,9 @@ const { protect, authorize } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-const upload = multer({ dest: "uploads/" });
+const upload = multer({
+  dest: "uploads/",
+});
 
 router.get(
   "/",
@@ -24,9 +28,33 @@ router.get(
         .populate("user", "name email phone area")
         .sort({ createdAt: -1 });
 
-      res.json({ providers });
+      const total = await Provider.countDocuments();
+
+      const pending = await Provider.countDocuments({
+        status: "Pending",
+      });
+
+      const verified = await Provider.countDocuments({
+        status: "Verified",
+      });
+
+      const rejected = await Provider.countDocuments({
+        status: "Rejected",
+      });
+
+      res.json({
+        providers,
+        counts: {
+          total,
+          pending,
+          verified,
+          rejected,
+        },
+      });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({
+        message: error.message,
+      });
     }
   }
 );
