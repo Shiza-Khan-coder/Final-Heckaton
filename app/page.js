@@ -173,12 +173,22 @@ function StatusPill({ status }) {
   );
 }
 
-function Timeline({ current }) {
+function Timeline({ current, theme }) {
+  const mainColor =
+    theme === "dark" ? "#7C5CFC" : "#1E2A4A";
+
+  const lineInactive =
+    theme === "dark" ? "#29234A" : "#E0D9CB";
+
+  const textColor =
+    theme === "dark" ? "#F5F3FF" : "#1F1D1A";
+
   return (
     <ol className="flex w-full items-start">
       {STEPS.map((s, i) => {
         const done = i < current;
         const active = i === current;
+
         return (
           <li
             key={s.key}
@@ -186,22 +196,52 @@ function Timeline({ current }) {
           >
             {i > 0 && (
               <span
-                className={`absolute right-1/2 top-4 h-[2px] w-full -translate-y-1/2 transition-colors duration-500 ${i <= current ? "bg-[#1E2A4A]" : "bg-[#1f1e54]"}`}
+                className="absolute right-1/2 top-4 h-[2px] w-full -translate-y-1/2 transition-colors duration-500"
+                style={{
+                  backgroundColor: i <= current ? mainColor : lineInactive,
+                }}
               />
             )}
+
             <span
-              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-all duration-500 ${
-                done
-                  ? "border-[#1E2A4A] bg-[#1E2A4A] text-white"
+              className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-all duration-500"
+              style={{
+                borderColor: done || active ? mainColor : "#E0D9CB",
+                backgroundColor: done
+                  ? mainColor
+                  : theme === "dark"
+                    ? "#14111F"
+                    : "#FFFFFF",
+                color: done
+                  ? "#FFFFFF"
                   : active
-                    ? "border-[#1E2A4A] bg-white text-[#1E2A4A] ring-4 ring-[#1E2A4A]/10"
-                    : "border-[#E0D9CB] bg-white text-[#A39C8D]"
-              }`}
+                    ? mainColor
+                    : "#A39C8D",
+                boxShadow: active
+                  ? `0 0 0 4px ${
+                      theme === "dark"
+                        ? "rgba(124,92,252,0.12)"
+                        : "rgba(30,42,74,0.10)"
+                    }`
+                  : "none",
+              }}
             >
               {done ? <Icon name="check" className="h-4 w-4" /> : i + 1}
             </span>
+
             <span
-              className={`mt-2 px-1 text-[11px] leading-tight sm:text-xs ${active ? "font-semibold text-[#1F1D1A]" : done ? "text-[#4A463E]" : "text-[#A39C8D]"}`}
+              className={`mt-2 px-1 text-[11px] leading-tight sm:text-xs ${
+                active ? "font-semibold" : ""
+              }`}
+              style={{
+                color: active
+                  ? textColor
+                  : done
+                    ? theme === "dark"
+                      ? "#C9C2E8"
+                      : "#4A463E"
+                    : "#A39C8D",
+              }}
             >
               {s.label}
             </span>
@@ -211,6 +251,7 @@ function Timeline({ current }) {
     </ol>
   );
 }
+
 
 const API = "http://localhost:5000";
 // const DEFAULT_PROVIDER = "6b1500158f59a8ef9659f783";
@@ -364,7 +405,7 @@ function NotificationRow({ n, onRead }) {
   );
 }
 
-function BookingCard({ b, onReceipt }) {
+function BookingCard({ b, onReceipt, theme }) {
   const idx = STEPS.findIndex((s) => s.key === normalize(b.status));
   const history = b.statusHistory || [];
   return (
@@ -411,11 +452,17 @@ function BookingCard({ b, onReceipt }) {
           </div>
         ))}
       </dl>
-      {idx >= 0 && (
-        <div className="mt-6 rounded-2xl bg-[#432e64] px-3 py-6 sm:px-6">
-          <Timeline current={idx} />
-        </div>
-      )}
+     
+{idx >= 0 && (
+  <div
+    className={`mt-6 rounded-2xl px-3 py-6 sm:px-6 ${
+      theme === "dark" ? "bg-[#432e64]" : "bg-[#F5F8FC]"
+    }`}
+  >
+    <Timeline current={idx} theme={theme} />
+  </div>
+)}
+
       {history.length > 0 && (
         <ul className="mt-5 space-y-2 border-t border-[#EFEAE0] pt-4 text-sm">
           {history.map((h, i) => (
@@ -2220,21 +2267,28 @@ export default function Page() {
       );
     }
 
-    if (nav === "My Bookings") {
-      return (
-        <div className="space-y-4">
-          {bookings.length === 0 && (
-            <div className={`${card} p-6 text-sm text-[#6F6A60]`}>
-              No bookings yet.
-            </div>
-          )}
 
-          {bookings.map((b) => (
-            <BookingCard key={idOf(b)} b={b} onReceipt={setReceipt} />
-          ))}
+if (nav === "My Bookings") {
+  return (
+    <div className="space-y-4">
+      {bookings.length === 0 && (
+        <div className={`${card} p-6 text-sm text-[#6F6A60]`}>
+          No bookings yet.
         </div>
-      );
-    }
+      )}
+
+      {bookings.map((b) => (
+        <BookingCard
+          key={idOf(b)}
+          b={b}
+          onReceipt={setReceipt}
+          theme={theme}
+        />
+      ))}
+    </div>
+  );
+}
+
 
     if (nav === "Wallet") {
       return (
@@ -2902,7 +2956,7 @@ export default function Page() {
       background: linear-gradient(
         135deg,
         #5b47a1,
-        #1f1142
+        #4f3d7d
       ) !important;
     }
 
