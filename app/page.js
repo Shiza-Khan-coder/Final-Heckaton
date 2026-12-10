@@ -253,7 +253,7 @@ function Timeline({ current, theme }) {
 }
 
 
-const API = "http://localhost:5000";
+const API = "https://final-heckaton-production.up.railway.app";
 // const DEFAULT_PROVIDER = "6b1500158f59a8ef9659f783";
 const ACTIVE = ["Requested", "Accepted", "On the way", "In Progress"];
 const JOB_STEPS = ["Accepted", "On the way", "In Progress", "Completed"];
@@ -2128,7 +2128,7 @@ export default function Page() {
 
     refreshAll();
 
-    const socket = io("http://localhost:5000", {
+    const socket = io("https://final-heckaton-production.up.railway.app", {
       auth: { token },
     });
 
